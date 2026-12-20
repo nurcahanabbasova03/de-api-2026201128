@@ -10,11 +10,23 @@ FastAPI + DuckDB. Data: Həftə 3-ün `kitabxana\_2026201128.duckdb` bazası (30
 
 
 
-&#x20;   pip install -r requirements.txt
+```
 
-&#x20;   # kitabxana\_2026201128.duckdb faylını bu qovluğa qoy (Həftə 3 skriptləri ilə yaranır)
+pip install -r requirements.txt
 
-&#x20;   python -m uvicorn main:app --port 8000
+```
+
+
+
+`kitabxana\_2026201128.duckdb` faylını bu qovluğa qoy (Həftə 3 skriptləri ilə yaranır), sonra:
+
+
+
+```
+
+python -m uvicorn main:app --port 8000
+
+```
 
 
 
