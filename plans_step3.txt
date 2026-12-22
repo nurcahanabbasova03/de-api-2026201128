@@ -1,0 +1,161 @@
+== Physical Plan ==
+AdaptiveSparkPlan (11)
++- HashAggregate (10)
+   +- Exchange (9)
+      +- HashAggregate (8)
+         +- Project (7)
+            +- BroadcastHashJoin Inner BuildRight (6)
+               :- Filter (2)
+               :  +- Scan parquet  (1)
+               +- BroadcastExchange (5)
+                  +- Filter (4)
+                     +- Scan csv  (3)
+
+
+(1) Scan parquet 
+Output [4]: [pickup_ts#1, pickup_zone#2L, distance_km#3, fare#4]
+Batched: true
+Location: InMemoryFileIndex [file:/C:/Users/user/de-w5-2026201128/trips_2026201128]
+PushedFilters: [IsNotNull(fare), IsNotNull(distance_km), GreaterThan(fare,0.0), GreaterThan(distance_km,0.0), IsNotNull(pickup_zone)]
+ReadSchema: struct<pickup_ts:timestamp_ntz,pickup_zone:bigint,distance_km:double,fare:double>
+
+(2) Filter
+Input [4]: [pickup_ts#1, pickup_zone#2L, distance_km#3, fare#4]
+Condition : ((((isnotnull(fare#4) AND isnotnull(distance_km#3)) AND (fare#4 > 0.0)) AND (distance_km#3 > 0.0)) AND isnotnull(pickup_zone#2L))
+
+(3) Scan csv 
+Output [2]: [zone_id#25, district#26]
+Batched: false
+Location: InMemoryFileIndex [file:/C:/Users/user/de-w5-2026201128/zones_2026201128.csv]
+PushedFilters: [IsNotNull(zone_id)]
+ReadSchema: struct<zone_id:int,district:string>
+
+(4) Filter
+Input [2]: [zone_id#25, district#26]
+Condition : isnotnull(zone_id#25)
+
+(5) BroadcastExchange
+Input [2]: [zone_id#25, district#26]
+Arguments: HashedRelationBroadcastMode(List(cast(input[0, int, false] as bigint)),false), [plan_id=1457]
+
+(6) BroadcastHashJoin
+Left keys [1]: [pickup_zone#2L]
+Right keys [1]: [cast(zone_id#25 as bigint)]
+Join type: Inner
+Join condition: None
+
+(7) Project
+Output [4]: [distance_km#3, fare#4, district#26, cast(pickup_ts#1 as date) AS _groupingexpression#169]
+Input [6]: [pickup_ts#1, pickup_zone#2L, distance_km#3, fare#4, zone_id#25, district#26]
+
+(8) HashAggregate
+Input [4]: [distance_km#3, fare#4, district#26, _groupingexpression#169]
+Keys [2]: [district#26, _groupingexpression#169]
+Functions [3]: [partial_count(1), partial_sum(fare#4), partial_avg(distance_km#3)]
+Aggregate Attributes [4]: [count#49L, sum#50, sum#51, count#52L]
+Results [6]: [district#26, _groupingexpression#169, count#53L, sum#54, sum#55, count#56L]
+
+(9) Exchange
+Input [6]: [district#26, _groupingexpression#169, count#53L, sum#54, sum#55, count#56L]
+Arguments: hashpartitioning(district#26, _groupingexpression#169, 200), ENSURE_REQUIREMENTS, [plan_id=1462]
+
+(10) HashAggregate
+Input [6]: [district#26, _groupingexpression#169, count#53L, sum#54, sum#55, count#56L]
+Keys [2]: [district#26, _groupingexpression#169]
+Functions [3]: [count(1), sum(fare#4), avg(distance_km#3)]
+Aggregate Attributes [3]: [count(1)#40L, sum(fare#4)#41, avg(distance_km#3)#42]
+Results [5]: [district#26, _groupingexpression#169 AS day#28, count(1)#40L AS trips#29L, round(sum(fare#4)#41, 2) AS revenue#30, round(avg(distance_km#3)#42, 3) AS avg_km#31]
+
+(11) AdaptiveSparkPlan
+Output [5]: [district#26, day#28, trips#29L, revenue#30, avg_km#31]
+Arguments: isFinalPlan=false
+
+
+== Physical Plan ==
+AdaptiveSparkPlan (14)
++- HashAggregate (13)
+   +- Exchange (12)
+      +- HashAggregate (11)
+         +- Project (10)
+            +- SortMergeJoin Inner (9)
+               :- Sort (4)
+               :  +- Exchange (3)
+               :     +- Filter (2)
+               :        +- Scan parquet  (1)
+               +- Sort (8)
+                  +- Exchange (7)
+                     +- Filter (6)
+                        +- Scan csv  (5)
+
+
+(1) Scan parquet 
+Output [4]: [pickup_ts#1, pickup_zone#2L, distance_km#3, fare#4]
+Batched: true
+Location: InMemoryFileIndex [file:/C:/Users/user/de-w5-2026201128/trips_2026201128]
+PushedFilters: [IsNotNull(fare), IsNotNull(distance_km), GreaterThan(fare,0.0), GreaterThan(distance_km,0.0), IsNotNull(pickup_zone)]
+ReadSchema: struct<pickup_ts:timestamp_ntz,pickup_zone:bigint,distance_km:double,fare:double>
+
+(2) Filter
+Input [4]: [pickup_ts#1, pickup_zone#2L, distance_km#3, fare#4]
+Condition : ((((isnotnull(fare#4) AND isnotnull(distance_km#3)) AND (fare#4 > 0.0)) AND (distance_km#3 > 0.0)) AND isnotnull(pickup_zone#2L))
+
+(3) Exchange
+Input [4]: [pickup_ts#1, pickup_zone#2L, distance_km#3, fare#4]
+Arguments: hashpartitioning(pickup_zone#2L, 200), ENSURE_REQUIREMENTS, [plan_id=2171]
+
+(4) Sort
+Input [4]: [pickup_ts#1, pickup_zone#2L, distance_km#3, fare#4]
+Arguments: [pickup_zone#2L ASC NULLS FIRST], false, 0
+
+(5) Scan csv 
+Output [2]: [zone_id#25, district#26]
+Batched: false
+Location: InMemoryFileIndex [file:/C:/Users/user/de-w5-2026201128/zones_2026201128.csv]
+PushedFilters: [IsNotNull(zone_id)]
+ReadSchema: struct<zone_id:int,district:string>
+
+(6) Filter
+Input [2]: [zone_id#25, district#26]
+Condition : isnotnull(zone_id#25)
+
+(7) Exchange
+Input [2]: [zone_id#25, district#26]
+Arguments: hashpartitioning(cast(zone_id#25 as bigint), 200), ENSURE_REQUIREMENTS, [plan_id=2172]
+
+(8) Sort
+Input [2]: [zone_id#25, district#26]
+Arguments: [cast(zone_id#25 as bigint) ASC NULLS FIRST], false, 0
+
+(9) SortMergeJoin
+Left keys [1]: [pickup_zone#2L]
+Right keys [1]: [cast(zone_id#25 as bigint)]
+Join type: Inner
+Join condition: None
+
+(10) Project
+Output [4]: [distance_km#3, fare#4, district#26, cast(pickup_ts#1 as date) AS _groupingexpression#229]
+Input [6]: [pickup_ts#1, pickup_zone#2L, distance_km#3, fare#4, zone_id#25, district#26]
+
+(11) HashAggregate
+Input [4]: [distance_km#3, fare#4, district#26, _groupingexpression#229]
+Keys [2]: [district#26, _groupingexpression#229]
+Functions [3]: [partial_count(1), partial_sum(fare#4), partial_avg(distance_km#3)]
+Aggregate Attributes [4]: [count#186L, sum#187, sum#188, count#189L]
+Results [6]: [district#26, _groupingexpression#229, count#190L, sum#191, sum#192, count#193L]
+
+(12) Exchange
+Input [6]: [district#26, _groupingexpression#229, count#190L, sum#191, sum#192, count#193L]
+Arguments: hashpartitioning(district#26, _groupingexpression#229, 200), ENSURE_REQUIREMENTS, [plan_id=2179]
+
+(13) HashAggregate
+Input [6]: [district#26, _groupingexpression#229, count#190L, sum#191, sum#192, count#193L]
+Keys [2]: [district#26, _groupingexpression#229]
+Functions [3]: [count(1), sum(fare#4), avg(distance_km#3)]
+Aggregate Attributes [3]: [count(1)#182L, sum(fare#4)#183, avg(distance_km#3)#184]
+Results [5]: [district#26, _groupingexpression#229 AS day#170, count(1)#182L AS trips#171L, round(sum(fare#4)#183, 2) AS revenue#172, round(avg(distance_km#3)#184, 3) AS avg_km#173]
+
+(14) AdaptiveSparkPlan
+Output [5]: [district#26, day#170, trips#171L, revenue#172, avg_km#173]
+Arguments: isFinalPlan=false
+
+
