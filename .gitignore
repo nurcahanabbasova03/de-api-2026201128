@@ -4,3 +4,5 @@ __pycache__/
 *.duckdb
 trips_*/
 zones_*.csv
+
+lake_trips_2026201128/
