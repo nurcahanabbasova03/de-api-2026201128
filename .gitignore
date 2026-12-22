@@ -1,3 +1,6 @@
 .venv/
+.venv313/
 __pycache__/
 *.duckdb
+trips_*/
+zones_*.csv
